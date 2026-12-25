@@ -1,0 +1,52 @@
+name: Publish the OData engine
+
+# The OData v2 engine is not part of Dirigible since 14.16.0. Its source is dirigiblelabs/dirigible-odata;
+# this publishes a version of it to the GitHub Packages of this repository, where the build takes it from.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish, the Dirigible release it is built against, e.g. 15.62.0
+        required: true
+      ref:
+        description: Branch, tag or commit of dirigiblelabs/dirigible-odata
+        required: true
+        default: master
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: dirigiblelabs/dirigible-odata
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'corretto'
+          java-version: '21'
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - name: Set the version
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$VERSION' is not a release version"; exit 1; }
+          platform=$(mvn -q help:evaluate -Dexpression=dirigible.version -DforceStdout)
+          [ "$platform" = "$VERSION" ] || { echo "::error::this ref is built against Dirigible $platform, not $VERSION"; exit 1; }
+          mvn -B -ntp versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+      - name: Build and test
+        run: mvn -B -ntp install
+      - name: Publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >-
+          mvn -B -ntp deploy -DskipTests -pl .,odata-core,engine-odata,template-application-odata
+          -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }}
