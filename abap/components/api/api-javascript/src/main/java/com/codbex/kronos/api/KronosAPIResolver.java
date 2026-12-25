@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.dirigible.graalium.core.JavascriptSourceProvider;
+import org.eclipse.dirigible.graalium.core.modules.DirigibleSourceProvider;
 import org.eclipse.dirigible.graalium.core.modules.ExternalModuleResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,11 +37,7 @@ public class KronosAPIResolver implements ExternalModuleResolver {
     // this folder is copied to the Dirigible registry, and it is resolved on runtime
     private static final String KRONOS_DIRIGIBLE_PROJECT_FOLDER = "kronos";
 
-    private final JavascriptSourceProvider sourceProvider;
-
-    KronosAPIResolver(JavascriptSourceProvider sourceProvider) {
-        this.sourceProvider = sourceProvider;
-    }
+    private final JavascriptSourceProvider sourceProvider = new DirigibleSourceProvider();
 
     @Override
     public boolean isResolvable(String moduleToResolve) {

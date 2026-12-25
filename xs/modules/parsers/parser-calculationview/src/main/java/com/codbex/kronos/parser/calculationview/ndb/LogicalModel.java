@@ -18,7 +18,7 @@
 
 package com.codbex.kronos.parser.calculationview.ndb;
 
-import javax.xml.bind.annotation.*;
+import jakarta.xml.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.List;
 

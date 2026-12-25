@@ -18,9 +18,9 @@ package com.codbex.kronos.modificators;
 // import java.util.List;
 //
 // import org.eclipse.dirigible.components.api.platform.WorkspaceFacade;
-// import org.eclipse.dirigible.components.ide.workspace.domain.File;
-// import org.eclipse.dirigible.components.ide.workspace.domain.Project;
-// import org.eclipse.dirigible.components.ide.workspace.domain.Workspace;
+// import org.eclipse.dirigible.components.workspace.domain.File;
+// import org.eclipse.dirigible.components.workspace.domain.Project;
+// import org.eclipse.dirigible.components.workspace.domain.Workspace;
 // import org.junit.Before;
 // import org.junit.Test;
 

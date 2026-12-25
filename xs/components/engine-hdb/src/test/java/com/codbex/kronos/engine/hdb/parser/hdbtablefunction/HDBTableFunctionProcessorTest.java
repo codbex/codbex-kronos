@@ -47,7 +47,7 @@ import static org.mockito.Mockito.*;
  */
 @SpringBootTest(classes = {HDBTableFunctionCreateProcessor.class, HDBTableFunctionDropProcessor.class})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
+@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "org.eclipse.dirigible.engine.java", "com.codbex.kronos"})
 @EntityScan(value = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
 @Transactional
 @Disabled

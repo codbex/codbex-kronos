@@ -18,13 +18,19 @@ import io.vavr.control.Option;
 import org.apache.http.HttpResponse;
 import org.apache.http.MethodNotSupportedException;
 import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpOptions;
-import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.hc.client5.http.classic.methods.HttpOptions;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.http.HttpHost;
+import org.apache.http.client.config.RequestConfig;
+import org.apache.http.client.methods.HttpUriRequest;
+import org.apache.http.client.methods.RequestBuilder;
+import org.apache.http.entity.ByteArrayEntity;
 import org.apache.http.util.EntityUtils;
 import org.eclipse.dirigible.components.api.http.client.HttpClientRequestOptions;
 import org.eclipse.dirigible.commons.api.helpers.GsonHelper;
 import org.springframework.stereotype.Component;
 import org.eclipse.dirigible.components.api.http.HttpClientFacade;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Arrays;
@@ -86,8 +92,9 @@ public class CloudPlatformDestinationFacade {
         HttpClient client = HttpClientAccessor.getHttpClient(httpDestination);
         String uri = URI.create(httpDestination.getUri() + destinationRequest.getPath())
                         .toString();
-        HttpRequestBase request = getRequest(uri, destinationRequest, parsedOptions);
-        setRequestHeaders(destinationRequest, request);
+        HttpUriRequestBase platformRequest = getRequest(uri, destinationRequest, parsedOptions);
+        setRequestHeaders(destinationRequest, platformRequest);
+        HttpUriRequest request = toSdkRequest(uri, platformRequest, parsedOptions);
 
         HttpResponse response = client.execute(request);
 
@@ -125,11 +132,11 @@ public class CloudPlatformDestinationFacade {
      * @throws MethodNotSupportedException the method not supported exception
      * @throws IOException Signals that an I/O exception has occurred.
      */
-    private static HttpRequestBase getRequest(String uri, DestinationRequest destinationRequest, HttpClientRequestOptions options)
+    private static HttpUriRequestBase getRequest(String uri, DestinationRequest destinationRequest, HttpClientRequestOptions options)
             throws MethodNotSupportedException, IOException {
         switch (destinationRequest.getMethod()) {
             case 0:
-                return new HttpOptions();
+                return new HttpOptions(uri);
             case 1:
                 return HttpClientFacade.createGetRequest(uri, options);
             case 2:
@@ -157,9 +164,66 @@ public class CloudPlatformDestinationFacade {
      * @param destinationRequest the destination request
      * @param request the request
      */
-    private static void setRequestHeaders(DestinationRequest destinationRequest, HttpRequestBase request) {
+    private static void setRequestHeaders(DestinationRequest destinationRequest, HttpUriRequestBase request) {
         destinationRequest.getHeaders()
                           .forEach(e -> request.setHeader(e.getName(), e.getValue()));
+    }
+
+    /**
+     * The platform builds its requests with HttpClient 5, while the client which the SAP Cloud SDK 4.x
+     * gives for a destination is an HttpClient 4 one.
+     *
+     * @param uri the uri
+     * @param request the request built by the platform
+     * @param options the options
+     * @return the same request for the client of the SAP Cloud SDK
+     * @throws IOException Signals that an I/O exception has occurred.
+     */
+    private static HttpUriRequest toSdkRequest(String uri, HttpUriRequestBase request, HttpClientRequestOptions options)
+            throws IOException {
+        RequestBuilder builder = RequestBuilder.create(request.getMethod())
+                                               .setUri(uri)
+                                               .setConfig(toSdkConfig(options));
+        for (org.apache.hc.core5.http.Header header : request.getHeaders()) {
+            builder.addHeader(header.getName(), header.getValue());
+        }
+        org.apache.hc.core5.http.HttpEntity entity = request.getEntity();
+        if (entity != null) {
+            ByteArrayOutputStream content = new ByteArrayOutputStream();
+            entity.writeTo(content);
+            ByteArrayEntity sdkEntity = new ByteArrayEntity(content.toByteArray());
+            sdkEntity.setContentType(entity.getContentType());
+            sdkEntity.setContentEncoding(entity.getContentEncoding());
+            builder.setEntity(sdkEntity);
+        }
+        return builder.build();
+    }
+
+    /**
+     * To sdk config.
+     *
+     * @param options the options
+     * @return the request config for the client of the SAP Cloud SDK
+     */
+    private static RequestConfig toSdkConfig(HttpClientRequestOptions options) {
+        RequestConfig.Builder builder = RequestConfig.custom()
+                                                     .setAuthenticationEnabled(options.isAuthenticationEnabled())
+                                                     .setCircularRedirectsAllowed(options.isCircularRedirectsAllowed())
+                                                     .setContentCompressionEnabled(options.isContentCompressionEnabled())
+                                                     .setExpectContinueEnabled(options.isExpectContinueEnabled())
+                                                     .setRedirectsEnabled(options.isRedirectsEnabled())
+                                                     .setRelativeRedirectsAllowed(options.isRelativeRedirectsAllowed())
+                                                     .setMaxRedirects(options.getMaxRedirects())
+                                                     .setConnectionRequestTimeout(options.getConnectionRequestTimeout())
+                                                     .setConnectTimeout(options.getConnectTimeout())
+                                                     .setSocketTimeout(options.getSocketTimeout())
+                                                     .setCookieSpec(options.getCookieSpec())
+                                                     .setProxyPreferredAuthSchemes(options.getProxyPreferredAuthSchemes())
+                                                     .setTargetPreferredAuthSchemes(options.getTargetPreferredAuthSchemes());
+        if (options.getProxyHost() != null && options.getProxyPort() != 0) {
+            builder.setProxy(new HttpHost(options.getProxyHost(), options.getProxyPort()));
+        }
+        return builder.build();
     }
 
     /**

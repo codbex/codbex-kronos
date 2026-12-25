@@ -241,7 +241,7 @@ public abstract class AbstractKronosOData2EventHandler extends ScriptingOData2Ev
             String selectWildcardFromViewSQL = SqlFactory.getNative(connection)
                                                          .select()
                                                          .column("*")
-                                                         .from(odataArtifactTypeSchema + "." + normalizedTableName)
+                                                         .from("\"" + odataArtifactTypeSchema + "\".\"" + normalizedTableName + "\"")
                                                          .build();
             sql = SqlFactory.getNative(connection)
                             .create()
