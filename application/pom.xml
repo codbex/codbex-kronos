@@ -339,6 +339,8 @@
                         </goals>
                         <configuration>
                             <classifier>executable</classifier>
+                            <!-- built for the Docker image, not published -->
+                            <attach>false</attach>
                         </configuration>
                     </execution>
                 </executions>
