@@ -30,7 +30,7 @@ import org.apache.olingo.odata2.api.uri.info.PostUriInfo;
 import org.apache.olingo.odata2.api.uri.info.PutMergePatchUriInfo;
 import org.eclipse.dirigible.commons.api.helpers.GsonHelper;
 import org.eclipse.dirigible.components.data.structures.domain.Table;
-import org.eclipse.dirigible.components.odata.api.ODataHandler;
+import org.eclipse.dirigible.components.odata.domain.ODataHandler;
 import org.eclipse.dirigible.components.odata.transformers.ODataDatabaseMetadataUtil;
 import org.eclipse.dirigible.engine.odata2.sql.builder.SQLContext;
 import org.eclipse.dirigible.engine.odata2.sql.builder.SQLDeleteBuilder;

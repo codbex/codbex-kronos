@@ -15,10 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.xml.transform.TransformerException;
 import org.eclipse.dirigible.components.api.platform.WorkspaceFacade;
-import org.eclipse.dirigible.components.ide.workspace.domain.File;
-import org.eclipse.dirigible.components.ide.workspace.domain.Folder;
-import org.eclipse.dirigible.components.ide.workspace.domain.Project;
-import org.eclipse.dirigible.components.ide.workspace.domain.Workspace;
+import org.eclipse.dirigible.components.workspace.domain.File;
+import org.eclipse.dirigible.components.workspace.domain.Folder;
+import org.eclipse.dirigible.components.workspace.domain.Project;
+import org.eclipse.dirigible.components.workspace.domain.Workspace;
 
 /**
  * The Class ProjectMigrationInterceptor.

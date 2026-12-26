@@ -93,6 +93,12 @@
         </dependency>
 
         <!-- Engine -->
+        <!-- XSJS runs on it; a separate group since eclipse-dirigible/dirigible#8041 -->
+        <dependency>
+            <groupId>org.eclipse.dirigible</groupId>
+            <artifactId>dirigible-components-group-javascript</artifactId>
+            <type>pom</type>
+        </dependency>
         <dependency>
             <groupId>org.eclipse.dirigible</groupId>
             <artifactId>dirigible-components-group-engines</artifactId>
@@ -283,7 +289,7 @@
         </dependency>
         <dependency>
             <groupId>org.eclipse.dirigible</groupId>
-            <artifactId>dirigible-components-template-form-builder-angularjs</artifactId>
+            <artifactId>dirigible-components-template-form-builder-harmonia</artifactId>
         </dependency>
         <!--    BPM-->
         <dependency>
@@ -339,6 +345,8 @@
                         </goals>
                         <configuration>
                             <classifier>executable</classifier>
+                            <!-- built for the Docker image, not published -->
+                            <attach>false</attach>
                         </configuration>
                     </execution>
                 </executions>

@@ -41,7 +41,7 @@ import com.codbex.kronos.xsjob.ds.transformer.JobToKronosJobDefinitionTransforme
  */
 @SpringBootTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
+@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "org.eclipse.dirigible.engine.java", "com.codbex.kronos"})
 @EntityScan(value = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
 @Import(TestConfig.class)
 @Transactional

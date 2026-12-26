@@ -50,7 +50,7 @@ import static org.mockito.Mockito.when;
 @Disabled
 @SpringBootTest(classes = {HDBTableAlterHandler.class})
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
+@ComponentScan(basePackages = {"org.eclipse.dirigible.components", "org.eclipse.dirigible.engine.java", "com.codbex.kronos"})
 @EntityScan(value = {"org.eclipse.dirigible.components", "com.codbex.kronos"})
 @Transactional
 @ExtendWith(MockitoExtension.class)

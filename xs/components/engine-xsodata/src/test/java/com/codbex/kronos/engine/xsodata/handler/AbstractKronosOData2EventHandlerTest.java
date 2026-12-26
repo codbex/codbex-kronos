@@ -66,11 +66,11 @@ public class AbstractKronosOData2EventHandlerTest {
         sqlFactory.when(() -> SqlFactory.deriveDialect(any()))
                   .thenReturn(new HanaSqlDialect());
 
-        assertEquals("CREATE LOCAL TEMPORARY TABLE #TEST_TEMP_TABLE LIKE TEST_SCHEMA.test-table WITH NO DATA",
+        assertEquals("CREATE LOCAL TEMPORARY TABLE \"#TEST_TEMP_TABLE\" LIKE TEST_SCHEMA.test-table WITH NO DATA",
                 handler.buildCreateTemporaryTableLikeTableSql(connection, ISqlKeywords.METADATA_TABLE, "TEST_SCHEMA", "#TEST_TEMP_TABLE",
                         "test-table"));
 
-        assertEquals("CREATE LOCAL TEMPORARY TABLE #TEST_TEMP_TABLE AS (SELECT * FROM TEST_SCHEMA.test-table) WITH NO DATA",
+        assertEquals("CREATE LOCAL TEMPORARY TABLE \"#TEST_TEMP_TABLE\" AS (SELECT * FROM \"TEST_SCHEMA\".\"test-table\") WITH NO DATA",
                 handler.buildCreateTemporaryTableLikeTableSql(connection, ISqlKeywords.METADATA_CALC_VIEW, "TEST_SCHEMA",
                         "#TEST_TEMP_TABLE", "test-table"));
     }
@@ -84,7 +84,7 @@ public class AbstractKronosOData2EventHandlerTest {
                   .thenReturn(new HanaSqlDialect());
 
         List<SQLStatementParam> parameters = List.of(new SQLStatementParam("123", edmType, null));
-        assertEquals("CREATE LOCAL TEMPORARY TABLE #TEST_TEMP_TABLE AS (SELECT * FROM test-table WHERE ID = '123')",
+        assertEquals("CREATE LOCAL TEMPORARY TABLE \"#TEST_TEMP_TABLE\" AS (SELECT * FROM test-table WHERE ID = '123')",
                 handler.buildCreateTemporaryTableAsSelect(connection, "#TEST_TEMP_TABLE", "SELECT * FROM test-table WHERE ID = ?",
                         parameters));
     }
@@ -179,11 +179,11 @@ public class AbstractKronosOData2EventHandlerTest {
         AbstractKronosOData2EventHandler abstractKronosOData2EventHandler =
                 Mockito.mock(AbstractKronosOData2EventHandler.class, Mockito.CALLS_REAL_METHODS);
         doReturn(
-                "CREATE LOCAL TEMPORARY TABLE #TEST_TEMP_TABLE AS (SELECT * FROM test-table WHERE ID = '123')").when(
+                "CREATE LOCAL TEMPORARY TABLE \"#TEST_TEMP_TABLE\" AS (SELECT * FROM test-table WHERE ID = '123')").when(
                         abstractKronosOData2EventHandler)
-                                                                                                               .buildCreateTemporaryTableAsSelect(
-                                                                                                                       any(), any(), any(),
-                                                                                                                       any());
+                                                                                                                   .buildCreateTemporaryTableAsSelect(
+                                                                                                                           any(), any(),
+                                                                                                                           any(), any());
         abstractKronosOData2EventHandler.createTemporaryTableAsSelect(connection, "#TEMP_TABLE_TEST", selectBuilder, sqlContext);
     }
 

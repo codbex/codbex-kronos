@@ -95,6 +95,13 @@ public class KronosOData2EventHandlerTest {
     /** The static objects. */
     private static MockedStatic<StaticObjects> staticObjects;
 
+    /** The access to the handler service. */
+    private MockedStatic<ODataHandlerService> handlerServiceAccess;
+
+    /** The handler service. */
+    @Mock
+    private ODataHandlerService handlerService;
+
     /** The spy scripting handler. */
     private KronosScriptingOData2EventHandler spyScriptingHandler;
 
@@ -118,6 +125,9 @@ public class KronosOData2EventHandlerTest {
         staticObjects = Mockito.mockStatic(StaticObjects.class);
         staticObjects.when(() -> StaticObjects.get(StaticObjects.DATASOURCE))
                      .thenReturn(dataSource, dataSource);
+        handlerServiceAccess = Mockito.mockStatic(ODataHandlerService.class);
+        handlerServiceAccess.when(ODataHandlerService::get)
+                            .thenReturn(handlerService);
         spyScriptingHandler = Mockito.spy(new KronosScriptingOData2EventHandler());
         spyProcedureHandler = Mockito.spy(new KronosProcedureOData2EventHandler());
         kronosOData2EventHandler = new KronosOData2EventHandler(spyProcedureHandler, spyScriptingHandler);
@@ -135,6 +145,7 @@ public class KronosOData2EventHandlerTest {
     @After
     public void teardown() {
         staticObjects.close();
+        handlerServiceAccess.close();
     }
 
     /**
@@ -405,8 +416,7 @@ public class KronosOData2EventHandlerTest {
         ODataHandler scriptingHandler = new ODataHandler();
         scriptingHandler.setHandler("test-namespace::handler.xsjslib::handlerFunction");
         List<ODataHandler> scriptingHandlers = List.of(scriptingHandler);
-        Mockito.when(ODataHandlerService.get()
-                                        .getByNamespaceNameMethodAndKind(any(), any(), any(), any()))
+        Mockito.when(handlerService.getByNamespaceNameMethodAndKind(any(), any(), any(), any()))
                .thenReturn(procedureHandlers, scriptingHandlers);
     }
 
